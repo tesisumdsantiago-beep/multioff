@@ -27,40 +27,46 @@ export default function Register() {
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = async (data: RegisterInput) => {
+  // Paso 1: solo abrir términos
+  const onSubmit = (data: RegisterInput) => {
     setPendingData(data);
     setShowTerms(true);
   };
 
+  // Paso 2: aceptar términos + registrar
   const acceptTermsAndRegister = async () => {
     if (!pendingData) return;
 
-    await register({
-      username: pendingData.username,
-      email: pendingData.email,
-      password: pendingData.password,
-      termsAccepted: true,
-    });
+    try {
+      await register({
+        username: pendingData.username,
+        email: pendingData.email,
+        password: pendingData.password,
+        termsAccepted: true,
+      });
 
-    setShowTerms(false);
-    navigate("/login", {
-      state: { message: "¡Registro exitoso! Inicia sesión." },
-    });
+      setShowTerms(false);
+
+      navigate("/login", {
+        state: { message: "¡Registro exitoso! Inicia sesión." },
+      });
+    } catch {
+      // 🔥 CLAVE: si hay error, cerrar el modal
+      setShowTerms(false);
+    }
   };
 
   return (
     <>
       <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] bg-[#0B0E14] text-white">
-        {/* ================= LEFT IMAGE ================= */}
+        {/* LEFT IMAGE */}
         <div className="hidden lg:block relative overflow-hidden">
           <img
             src="https://4kwallpapers.com/images/walls/thumbs_3t/24321.jpg"
             alt="Gaming background"
             className="absolute inset-0 w-full h-full object-cover"
           />
-
           <div className="absolute inset-0 bg-black/40" />
-
           <div
             className="absolute inset-0"
             style={{
@@ -68,20 +74,9 @@ export default function Register() {
                 "linear-gradient(to right, rgba(11,14,20,0) 45%, rgba(11,14,20,0.8) 70%, rgba(11,14,20,1) 100%)",
             }}
           />
-
-          <div className="relative z-10 p-12 h-full flex flex-col justify-end">
-            <h1 className="text-4xl font-bold leading-tight">
-              Únete a{" "}
-              <span className="text-[#5B6CFF]">Multioff</span>
-            </h1>
-            <p className="mt-4 text-gray-300 max-w-md">
-              Crea tu cuenta y accede a un marketplace de cuentas
-              digitales listo para jugar.
-            </p>
-          </div>
         </div>
 
-        {/* ================= FORM ================= */}
+        {/* FORM */}
         <div className="flex items-center justify-center px-6">
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -94,6 +89,7 @@ export default function Register() {
               Completa los datos para registrarte
             </p>
 
+            {/* 🔥 ERROR VISIBLE SIEMPRE */}
             {error && (
               <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded">
                 {(error as any)?.response?.data?.message ||
@@ -106,7 +102,6 @@ export default function Register() {
                 label="Nombre de usuario"
                 error={errors.username}
                 disabled={isPending}
-                className="bg-[#1A2033] border-white/10 text-white"
                 {...registerField("username")}
               />
 
@@ -115,7 +110,6 @@ export default function Register() {
                 type="email"
                 error={errors.email}
                 disabled={isPending}
-                className="bg-[#1A2033] border-white/10 text-white"
                 {...registerField("email")}
               />
 
@@ -124,7 +118,6 @@ export default function Register() {
                 type="password"
                 error={errors.password}
                 disabled={isPending}
-                className="bg-[#1A2033] border-white/10 text-white"
                 {...registerField("password")}
               />
 
@@ -133,7 +126,6 @@ export default function Register() {
                 type="password"
                 error={errors.confirmPassword}
                 disabled={isPending}
-                className="bg-[#1A2033] border-white/10 text-white"
                 {...registerField("confirmPassword")}
               />
             </div>
@@ -142,7 +134,7 @@ export default function Register() {
               type="submit"
               loading={isPending}
               disabled={isPending}
-              className="w-full mt-5 bg-[#5B6CFF] hover:bg-[#6F7DFF]"
+              className="w-full mt-5 bg-[#5B6CFF]"
             >
               Continuar
             </Button>
