@@ -1,21 +1,13 @@
 import { z } from "zod";
 
-/* ======================
-   LOGIN
-====================== */
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "La contraseña es obligatoria"),
 });
 
-/* ======================
-   REGISTER
-====================== */
 export const registerSchema = z
   .object({
-    username: z
-      .string()
-      .min(3, "El usuario debe tener al menos 3 caracteres"),
+    username: z.string().min(3, "El usuario debe tener al menos 3 caracteres"),
 
     email: z.string().email("Email inválido"),
 
@@ -28,17 +20,16 @@ export const registerSchema = z
 
     confirmPassword: z.string(),
 
-    // ✅ LEGAL: consentimiento explícito
-    termsAccepted: z.literal(true, {
-      errorMap: () => ({
-        message:
-          "Debes aceptar los Términos y Condiciones y la Política de Privacidad",
-      }),
-    }),
+    termsAccepted: z.boolean(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Las contraseñas no coinciden",
+  })
+  .refine((data) => data.termsAccepted === true, {
+    path: ["termsAccepted"],
+    message:
+      "Debes aceptar los Términos y Condiciones y la Política de Privacidad",
   });
 
 export type LoginInput = z.infer<typeof loginSchema>;

@@ -2,8 +2,8 @@
 # Multioff Frontend - Dockerfile
 # =============================
 
-# Etapa 1: build
-FROM node:18-alpine AS build
+# Etapa 1: build (Node compatible con Vite 7)
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
@@ -11,9 +11,12 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
+
 RUN npm run build
 
+# =============================
 # Etapa 2: producción (Nginx)
+# =============================
 FROM nginx:alpine
 
 # Quitar config por defecto

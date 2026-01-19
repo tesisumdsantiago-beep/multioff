@@ -1,60 +1,88 @@
-import { Link } from "react-router-dom";
-import { Facebook, Twitter, Github } from "lucide-react";
-import logo from "../../assets/logo.png";
+import { Routes, Route } from "react-router-dom";
 
-export default function Footer() {
+import MainLayout from "../layouts/MainLayout";
+
+import Login from "../pages/Login/Login";
+import Register from "../pages/Register/Register";
+
+import Marketplace from "../pages/Marketplace/Marketplace";
+import Dashboard from "../pages/Dashboard/Dashboard";
+import Novedades from "../pages/Novedades/Novedades";
+
+import PublishAccount from "../pages/PublishAccount/PublishAccount";
+import MyAccount from "../pages/MyAccount/MyAccount";
+import MyWallet from "../pages/MyWallet/MyWallet";
+
+import TermsAndConditions from "../pages/Legal/TermsAndConditions";
+import PrivacyPolicy from "../pages/Legal/PrivacyPolicy";
+
+import ProtectedRoute from "./ProtectedRoute";
+import PublicRoute from "./PublicRoute";
+
+import NotFound from "../pages/NotFound";
+
+export default function AppRouter() {
   return (
-    <footer className="mt-20 border-t border-white/5 bg-[#0b0e14]">
-      <div className="mx-auto max-w-7xl px-6 py-10 text-sm text-gray-400 space-y-6">
+    <Routes>
+      {/* ===== AUTH ===== */}
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
 
-        {/* PARTE SUPERIOR */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <img
-              src={logo}
-              alt="Multioff logo"
-              className="w-9 h-9 rounded-lg object-contain"
-            />
-            <span className="font-medium text-white">
-              Multioff
-            </span>
-          </div>
+      <Route
+        path="/register"
+        element={
+          <PublicRoute>
+            <Register />
+          </PublicRoute>
+        }
+      />
 
-          <div className="flex items-center gap-4 text-gray-400">
-            <a href="#" aria-label="Facebook" className="hover:text-white">
-              <Facebook size={18} />
-            </a>
-            <a href="#" aria-label="Twitter / X" className="hover:text-white">
-              <Twitter size={18} />
-            </a>
-            <a href="#" aria-label="GitHub" className="hover:text-white">
-              <Github size={18} />
-            </a>
-          </div>
-        </div>
+      {/* ===== APP ===== */}
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/marketplace" element={<Marketplace />} />
+        <Route path="/novedades" element={<Novedades />} />
 
-        {/* LINKS */}
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-          <Link to="/about" className="hover:text-white">Acerca de</Link>
-          <Link to="/support" className="hover:text-white">Soporte</Link>
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <MyAccount />
+            </ProtectedRoute>
+          }
+        />
 
-          {/* 🔐 LEGALES */}
-          <Link to="/legal/terms" className="hover:text-white">
-            Términos y Condiciones
-          </Link>
-          <Link to="/legal/privacy" className="hover:text-white">
-            Política de Privacidad
-          </Link>
-        </div>
+        <Route
+          path="/wallet"
+          element={
+            <ProtectedRoute>
+              <MyWallet />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* COPYRIGHT */}
-        <div className="text-xs text-gray-500 leading-relaxed">
-          © {new Date().getFullYear()} Multioff.  
-          Todos los derechos reservados. Las marcas y nombres
-          pertenecen a sus respectivos propietarios.
-        </div>
+        <Route
+          path="/publish"
+          element={
+            <ProtectedRoute>
+              <PublishAccount />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
 
-      </div>
-    </footer>
+      {/* ===== LEGALES ===== */}
+      <Route path="/legal/terms" element={<TermsAndConditions />} />
+      <Route path="/legal/privacy" element={<PrivacyPolicy />} />
+
+      {/* ===== 404 ===== */}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
