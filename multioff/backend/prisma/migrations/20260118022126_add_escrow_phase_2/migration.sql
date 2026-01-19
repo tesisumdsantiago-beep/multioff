@@ -1,0 +1,7 @@
+-- CreateEnum
+CREATE TYPE "EscrowStatus" AS ENUM ('PENDING', 'CONFIRMED', 'AUTO_RELEASE', 'DISPUTED', 'REFUNDED');
+
+-- AlterTable
+ALTER TABLE "Subscription" ADD COLUMN     "escrowCreatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "escrowReleasedAt" TIMESTAMP(3),
+ADD COLUMN     "escrowStatus" "EscrowStatus" NOT NULL DEFAULT 'PENDING';

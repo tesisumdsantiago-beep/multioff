@@ -1,0 +1,49 @@
+services:
+  # =========================
+  # Base de datos PostgreSQL
+  # =========================
+  db:
+    image: postgres:15
+    container_name: multioff-db
+    restart: always
+    environment:
+      POSTGRES_USER: multioff
+      POSTGRES_PASSWORD: multioff
+      POSTGRES_DB: multioff
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # =========================
+  # Backend (Node + Prisma)
+  # =========================
+  backend:
+    build: ./backend
+    container_name: multioff-backend
+    restart: always
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3000:3000"   # API
+      - "5555:5555"   # Prisma Studio
+    depends_on:
+      - db
+
+  # =========================
+  # Frontend (React + Nginx)
+  # =========================
+  frontend:
+    build: ./frontend
+    container_name: multioff-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+# =========================
+# Volúmenes
+# =========================
+volumes:
+  postgres_data:

@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  email    String @unique
+  password String
+
+  termsAccepted   Boolean   @default(false)
+  termsAcceptedAt DateTime?
+
+  imageUrl String?
+
+  accounts       Account[]
+  subscriptions  Subscription[]
+  paymentMethods PaymentMethod[]
+  transactions   Transaction[]
+  paymentIntents PaymentIntent[]
+
+  notifications Notification[]
+  wallet Wallet?
+
+  createdAt DateTime @default(now())
+}
+
+model Account {
+  id          Int     @id @default(autoincrement())
+  title       String
+  platform    String
+  console     String
+  price       Float
+
+  isAvailable Boolean @default(true)
+
+  reviewStatus AccountReviewStatus @default(NORMAL)
+
+  games Json
+
+  ownerId Int
+  owner   User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  subscriptions  Subscription[]
+  transactions   Transaction[]
+  paymentIntents PaymentIntent[]
+
+  credentials AccountCredentials?
+
+  createdAt DateTime @default(now())
+}
+
+model AccountCredentials {
+  id Int @id @default(autoincrement())
+
+  accountId Int @unique
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  encryptedLogin    String
+  encryptedPassword String
+
+  loginType LoginType
+  iv String
+  credentialsHash String @unique
+
+  createdAt DateTime @default(now())
+}
+
+model Subscription {
+  id        Int      @id @default(autoincrement())
+  startDate DateTime
+  endDate   DateTime
+
+  active Boolean @default(true)
+  status String  @default("ACTIVE")
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accountId Int
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  escrowStatus     EscrowStatus @default(PENDING)
+  escrowCreatedAt  DateTime     @default(now())
+  escrowReleasedAt DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+model PaymentMethod {
+  id       Int     @id @default(autoincrement())
+  type     String
+  brand    String?
+  last4    String
+  holder   String
+  expMonth Int
+  expYear  Int
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id     Int    @id @default(autoincrement())
+  amount Float
+  status String
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accountId Int
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  paymentMethodId Int
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model PaymentIntent {
+  id     Int @id @default(autoincrement())
+  amount Float
+
+  status PaymentIntentStatus
+  method PaymentIntentMethod
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accountId Int
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+model Wallet {
+  id Int @id @default(autoincrement())
+
+  userId Int @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transactions WalletTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WalletTransaction {
+  id Int @id @default(autoincrement())
+
+  walletId Int
+  wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  amount Float
+
+  balanceType WalletBalanceType
+  type        WalletTransactionType
+  source      WalletTransactionSource
+
+  referenceId Int?
+  description String?
+
+  createdAt DateTime @default(now())
+
+  @@index([walletId])
+  @@index([referenceId])
+}
+
+
+enum PaymentIntentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PaymentIntentMethod {
+  CARD
+  PAYPAL
+}
+
+enum NotificationType {
+  SYSTEM
+  ANNOUNCEMENT
+
+  ACCOUNT_SUBSCRIBED
+  ACCOUNT_UNSUBSCRIBED
+  ACCOUNT_AVAILABLE
+
+  SUBSCRIPTION_EXPIRING
+  SUBSCRIPTION_EXPIRED
+  ACCOUNT_UPDATED
+}
+
+enum LoginType {
+  EMAIL
+  PHONE
+}
+
+enum WalletTransactionType {
+  CREDIT
+  DEBIT
+  HOLD
+  RELEASE
+  REFUND
+  WITHDRAW
+  ADJUSTMENT
+}
+
+enum WalletBalanceType {
+  AVAILABLE
+  PENDING
+}
+
+enum WalletTransactionSource {
+  SUBSCRIPTION
+  WITHDRAWAL
+  SYSTEM
+  ADMIN
+}
+
+enum EscrowStatus {
+  PENDING
+  CONFIRMED
+  AUTO_RELEASE
+  DISPUTED
+  REFUNDED
+}
+
+enum AccountReviewStatus {
+  NORMAL
+  IN_REVIEW
+}
