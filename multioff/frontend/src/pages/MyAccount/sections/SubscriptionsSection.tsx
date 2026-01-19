@@ -141,13 +141,14 @@ export default function SubscriptionsSection() {
                 )}
 
                 {/* =====================
-                    ESCROW (INDEPENDIENTE)
+                    ESCROW (CONTROLADO)
                    ===================== */}
-                {sub.escrowStatus && (
+                {sub.escrowStatus && isActive && (
                   <EscrowActions
                     subscriptionId={sub.id}
                     escrowStatus={sub.escrowStatus}
                     escrowCreatedAt={sub.escrowCreatedAt}
+                    subscriptionStatus={sub.status}
                   />
                 )}
               </div>

@@ -14,6 +14,7 @@ interface Props {
   subscriptionId: number;
   escrowStatus: string;
   escrowCreatedAt: string;
+  subscriptionStatus: string; // 👈 NUEVO
 }
 
 const statusMap: Record<
@@ -46,6 +47,7 @@ const EscrowActions = ({
   subscriptionId,
   escrowStatus,
   escrowCreatedAt,
+  subscriptionStatus,
 }: Props) => {
   const confirm = useConfirmEscrow();
   const dispute = useDisputeEscrow();
@@ -53,6 +55,7 @@ const EscrowActions = ({
   const [openReportModal, setOpenReportModal] = useState(false);
 
   const status = statusMap[escrowStatus];
+  const isSubscriptionActive = subscriptionStatus === "ACTIVE";
 
   if (!status) return null;
 
@@ -64,13 +67,20 @@ const EscrowActions = ({
         <span>{status.label}</span>
       </div>
 
-      {/* CONTADOR DE TIEMPO */}
-      {escrowStatus === "PENDING" && escrowCreatedAt && (
+      {/* INFO SI ESTÁ CANCELADA */}
+      {!isSubscriptionActive && (
+        <p className="text-xs text-zinc-400 italic">
+          Esta suscripción ya no está activa.
+        </p>
+      )}
+
+      {/* CONTADOR */}
+      {escrowStatus === "PENDING" && escrowCreatedAt && isSubscriptionActive && (
         <EscrowCountdown escrowCreatedAt={escrowCreatedAt} />
       )}
 
       {/* ACCIONES */}
-      {escrowStatus === "PENDING" && (
+      {escrowStatus === "PENDING" && isSubscriptionActive && (
         <div className="flex gap-3 pt-1">
           <button
             onClick={() => confirm.mutate(subscriptionId)}
@@ -98,7 +108,7 @@ const EscrowActions = ({
         </div>
       )}
 
-      {/* MODAL REPORTAR */}
+      {/* MODAL */}
       <ReportProblemModal
         open={openReportModal}
         onCancel={() => setOpenReportModal(false)}

@@ -11,9 +11,7 @@ import { notificationService } from "./notification.service";
 
 export class EscrowService {
   // ======================================================
-  // CONFIRMAR SUSCRIPCIÓN
-  // - Mueve dinero correctamente: PENDING ➜ AVAILABLE
-  // - NO cancela la suscripción
+  // ✅ CONFIRMAR SUSCRIPCIÓN
   // ======================================================
   static async confirmSubscription(
     userId: number,
@@ -36,11 +34,16 @@ export class EscrowService {
       throw new Error("No autorizado");
     }
 
+    // 🔒 NUEVO: validar que la suscripción esté ACTIVA
+    if (subscription.status !== "ACTIVE") {
+      throw new Error("La suscripción no está activa");
+    }
+
     if (subscription.escrowStatus !== EscrowStatus.PENDING) {
       throw new Error("El escrow ya fue procesado");
     }
 
-    // 1️ Actualizar estado del escrow
+    // 1️⃣ Actualizar estado del escrow
     await prisma.subscription.update({
       where: { id: subscriptionId },
       data: {
@@ -49,7 +52,7 @@ export class EscrowService {
       },
     });
 
-    // 2️ Obtener wallet del vendedor
+    // 2️⃣ Obtener wallet del vendedor
     const sellerWallet = await prisma.wallet.findUnique({
       where: { userId: subscription.account.ownerId },
     });
@@ -58,11 +61,11 @@ export class EscrowService {
       throw new Error("Wallet del vendedor no encontrada");
     }
 
-    // 3 QUITAR dinero retenido (PENDING)
+    // 3️⃣ Quitar dinero retenido
     await prisma.walletTransaction.create({
       data: {
         walletId: sellerWallet.id,
-        amount: -subscription.account.price, 
+        amount: -subscription.account.price,
         type: WalletTransactionType.RELEASE,
         balanceType: WalletBalanceType.PENDING,
         source: WalletTransactionSource.SUBSCRIPTION,
@@ -71,7 +74,7 @@ export class EscrowService {
       },
     });
 
-    // 4️AGREGAR dinero disponible 
+    // 4️⃣ Agregar dinero disponible
     await prisma.walletTransaction.create({
       data: {
         walletId: sellerWallet.id,
@@ -84,7 +87,7 @@ export class EscrowService {
       },
     });
 
-    // 5️ Notificar al vendedor
+    // 5️⃣ Notificar al vendedor
     await notificationService.create({
       userId: subscription.account.ownerId,
       type: NotificationType.SYSTEM,
@@ -101,8 +104,6 @@ export class EscrowService {
 
   // ======================================================
   // ❌ REPORTAR PROBLEMA
-  // - Cancela suscripción
-  // - Congela dinero (NO se mueve)
   // ======================================================
   static async disputeSubscription(
     userId: number,
@@ -125,11 +126,16 @@ export class EscrowService {
       throw new Error("No autorizado");
     }
 
+    // 🔒 NUEVO: validar que la suscripción esté ACTIVA
+    if (subscription.status !== "ACTIVE") {
+      throw new Error("La suscripción no está activa");
+    }
+
     if (subscription.escrowStatus !== EscrowStatus.PENDING) {
       throw new Error("El escrow ya fue procesado");
     }
 
-    // 1️ Cancelar suscripción + marcar disputa
+    // 1️⃣ Cancelar suscripción + marcar disputa
     await prisma.subscription.update({
       where: { id: subscriptionId },
       data: {
@@ -139,7 +145,7 @@ export class EscrowService {
       },
     });
 
-    // 2️ Poner cuenta en revisión
+    // 2️⃣ Poner cuenta en revisión
     await prisma.account.update({
       where: { id: subscription.accountId },
       data: {
@@ -148,7 +154,7 @@ export class EscrowService {
       },
     });
 
-    // 3️ Notificar al vendedor
+    // 3️⃣ Notificar al vendedor
     await notificationService.create({
       userId: subscription.account.ownerId,
       type: NotificationType.SYSTEM,
