@@ -35,11 +35,16 @@ export default function Footer() {
 
         {/* LINKS */}
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-          <Link to="#" className="hover:text-white">Acerca de</Link>
-          <Link to="#" className="hover:text-white">Soporte</Link>
-          <Link to="#" className="hover:text-white">Términos</Link>
-          <Link to="#" className="hover:text-white">Privacidad</Link>
-          <Link to="#" className="hover:text-white">Cookies</Link>
+          <Link to="/about" className="hover:text-white">Acerca de</Link>
+          <Link to="/support" className="hover:text-white">Soporte</Link>
+
+          {/* 🔐 LEGALES */}
+          <Link to="/legal/terms" className="hover:text-white">
+            Términos y Condiciones
+          </Link>
+          <Link to="/legal/privacy" className="hover:text-white">
+            Política de Privacidad
+          </Link>
         </div>
 
         {/* COPYRIGHT */}

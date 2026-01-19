@@ -1,5 +1,3 @@
-// frontend/src/pages/Register/Register.tsx
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, Link } from "react-router-dom";
@@ -16,8 +14,6 @@ export default function Register() {
     useRegisterMutation();
 
   const [showTerms, setShowTerms] = useState(false);
-  const [pendingData, setPendingData] =
-    useState<RegisterInput | null>(null);
 
   const {
     register: registerField,
@@ -27,32 +23,20 @@ export default function Register() {
     resolver: zodResolver(registerSchema),
   });
 
-  // Paso 1: solo abrir términos
-  const onSubmit = (data: RegisterInput) => {
-    setPendingData(data);
-    setShowTerms(true);
-  };
-
-  // Paso 2: aceptar términos + registrar
-  const acceptTermsAndRegister = async () => {
-    if (!pendingData) return;
-
+  const onSubmit = async (data: RegisterInput) => {
     try {
       await register({
-        username: pendingData.username,
-        email: pendingData.email,
-        password: pendingData.password,
-        termsAccepted: true,
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        termsAccepted: data.termsAccepted,
       });
-
-      setShowTerms(false);
 
       navigate("/login", {
         state: { message: "¡Registro exitoso! Inicia sesión." },
       });
     } catch {
-      // 🔥 CLAVE: si hay error, cerrar el modal
-      setShowTerms(false);
+      // el error ya se muestra abajo
     }
   };
 
@@ -89,7 +73,7 @@ export default function Register() {
               Completa los datos para registrarte
             </p>
 
-            {/* 🔥 ERROR VISIBLE SIEMPRE */}
+            {/* ERROR BACKEND */}
             {error && (
               <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded">
                 {(error as any)?.response?.data?.message ||
@@ -130,13 +114,49 @@ export default function Register() {
               />
             </div>
 
+            {/* ✅ CHECKBOX LEGAL */}
+            <div className="mt-4">
+              <label className="flex items-start gap-2 text-sm text-gray-300">
+                <input
+                  type="checkbox"
+                  className="mt-1 accent-[#5B6CFF]"
+                  {...registerField("termsAccepted")}
+                />
+                <span>
+                  He leído y acepto los{" "}
+                  <button
+                    type="button"
+                    onClick={() => setShowTerms(true)}
+                    className="text-[#5B6CFF] hover:underline"
+                  >
+                    Términos y Condiciones
+                  </button>{" "}
+                  y la{" "}
+                  <Link
+                    to="/legal/privacy"
+                    target="_blank"
+                    className="text-[#5B6CFF] hover:underline"
+                  >
+                    Política de Privacidad
+                  </Link>
+                  .
+                </span>
+              </label>
+
+              {errors.termsAccepted && (
+                <p className="mt-1 text-sm text-red-400">
+                  {errors.termsAccepted.message}
+                </p>
+              )}
+            </div>
+
             <Button
               type="submit"
               loading={isPending}
               disabled={isPending}
               className="w-full mt-5 bg-[#5B6CFF]"
             >
-              Continuar
+              Crear cuenta
             </Button>
 
             <div className="flex justify-between items-center mt-5 text-sm">
@@ -154,9 +174,10 @@ export default function Register() {
         </div>
       </div>
 
+      {/* MODAL SOLO INFORMATIVO */}
       <TermsModal
         open={showTerms}
-        onAccept={acceptTermsAndRegister}
+        onAccept={() => setShowTerms(false)}
         onClose={() => setShowTerms(false)}
       />
     </>
