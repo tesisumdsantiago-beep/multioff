@@ -1,3 +1,5 @@
+// Multioff_programa/multioff/frontend/src/hooks/useEscrow.ts
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   confirmSubscription,
@@ -13,14 +15,24 @@ export const useConfirmEscrow = () => {
   return useMutation({
     mutationFn: confirmSubscription,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
+      // 🔁 Suscripciones
+      await queryClient.refetchQueries({
         queryKey: ["subscription-history"],
       });
 
-      await queryClient.invalidateQueries({
+      // 💰 Wallet (CLAVE para actualización inmediata)
+      await queryClient.refetchQueries({
         queryKey: ["wallet"],
       });
-      await queryClient.invalidateQueries({
+      await queryClient.refetchQueries({
+        queryKey: ["wallet-balance"],
+      });
+      await queryClient.refetchQueries({
+        queryKey: ["wallet-transactions"],
+      });
+
+      // 📦 Cuentas del usuario
+      await queryClient.refetchQueries({
         queryKey: ["my-accounts"],
       });
     },
@@ -36,14 +48,24 @@ export const useDisputeEscrow = () => {
   return useMutation({
     mutationFn: disputeSubscription,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
+      // 🔁 Suscripciones
+      await queryClient.refetchQueries({
         queryKey: ["subscription-history"],
       });
 
-      await queryClient.invalidateQueries({
+      // 💰 Wallet (CLAVE)
+      await queryClient.refetchQueries({
         queryKey: ["wallet"],
       });
-      await queryClient.invalidateQueries({
+      await queryClient.refetchQueries({
+        queryKey: ["wallet-balance"],
+      });
+      await queryClient.refetchQueries({
+        queryKey: ["wallet-transactions"],
+      });
+
+      // 📦 Cuentas del usuario
+      await queryClient.refetchQueries({
         queryKey: ["my-accounts"],
       });
     },

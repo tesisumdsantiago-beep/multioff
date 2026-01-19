@@ -60,7 +60,10 @@ export default function SubscriptionsSection() {
       ) : (
         <div className="space-y-4">
           {subscriptions.map((sub: any) => {
-            const isActive = sub.active === true;
+            const isCanceled = sub.status === "CANCELED";
+            const isActive = sub.status === "ACTIVE";
+            const isEscrowPending = sub.escrowStatus === "PENDING";
+            const isEscrowConfirmed = sub.escrowStatus === "CONFIRMED";
             const remainingDays = getRemainingDays(sub.endDate);
 
             return (
@@ -100,14 +103,14 @@ export default function SubscriptionsSection() {
                       className={
                         isActive
                           ? "text-green-400"
-                          : sub.status === "CANCELED"
+                          : isCanceled
                           ? "text-red-400"
                           : "text-yellow-400"
                       }
                     >
                       {isActive
                         ? `${remainingDays} días restantes`
-                        : sub.status === "CANCELED"
+                        : isCanceled
                         ? "Cancelada"
                         : "Expirada"}
                     </p>
@@ -115,10 +118,23 @@ export default function SubscriptionsSection() {
                 </div>
 
                 {/* =====================
-                    ACTIONS (SUSCRIPCIÓN)
+                    ESCROW (solo pendiente)
                    ===================== */}
-                {isActive && (
+                {isEscrowPending && isActive && (
+                  <EscrowActions
+                    subscriptionId={sub.id}
+                    escrowStatus={sub.escrowStatus}
+                    escrowCreatedAt={sub.escrowCreatedAt}
+                    subscriptionStatus={sub.status}
+                  />
+                )}
+
+                {/* =====================
+                    ACCIONES DE SUSCRIPCIÓN
+                   ===================== */}
+                {!isCanceled && (
                   <div className="flex gap-3 pt-2">
+                    {/* VER CREDENCIALES (siempre visible excepto cancelada) */}
                     <button
                       onClick={() =>
                         setSelectedAccountId(sub.account.id)
@@ -128,28 +144,26 @@ export default function SubscriptionsSection() {
                       Ver credenciales
                     </button>
 
-                    <button
-                      onClick={() => {
-                        setSelectedSubscriptionId(sub.id);
-                        setOpenCancelModal(true);
-                      }}
-                      className="flex-1 text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400"
-                    >
-                      Cancelar
-                    </button>
+                    {/* CANCELAR (solo después de confirmar escrow) */}
+                    {isEscrowConfirmed && (
+                      <button
+                        onClick={() => {
+                          setSelectedSubscriptionId(sub.id);
+                          setOpenCancelModal(true);
+                        }}
+                        className="flex-1 text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400"
+                      >
+                        Cancelar
+                      </button>
+                    )}
                   </div>
                 )}
 
-                {/* =====================
-                    ESCROW (CONTROLADO)
-                   ===================== */}
-                {sub.escrowStatus && isActive && (
-                  <EscrowActions
-                    subscriptionId={sub.id}
-                    escrowStatus={sub.escrowStatus}
-                    escrowCreatedAt={sub.escrowCreatedAt}
-                    subscriptionStatus={sub.status}
-                  />
+                {/* MENSAJE SI ESTÁ CANCELADA */}
+                {isCanceled && (
+                  <p className="text-sm text-red-400 italic">
+                    Esta suscripción fue cancelada.
+                  </p>
                 )}
               </div>
             );

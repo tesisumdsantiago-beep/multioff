@@ -14,7 +14,7 @@ interface Props {
   subscriptionId: number;
   escrowStatus: string;
   escrowCreatedAt: string;
-  subscriptionStatus: string; // 👈 NUEVO
+  subscriptionStatus: string; 
 }
 
 const statusMap: Record<
