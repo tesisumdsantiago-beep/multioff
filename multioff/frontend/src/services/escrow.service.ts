@@ -1,11 +1,23 @@
 import api from "./api";
 
+// ===============================
+// Confirmar que la cuenta es válida
+// ===============================
 export const confirmSubscription = async (subscriptionId: number) => {
-  const res = await api.post(`/escrow/${subscriptionId}/confirm`);
-  return res.data;
+  const { data } = await api.post(
+    `/protected/escrow/${subscriptionId}/confirm`
+  );
+  return data;
 };
 
-export const disputeSubscription = async (subscriptionId: number) => {
-  const res = await api.post(`/escrow/${subscriptionId}/dispute`);
-  return res.data;
+// ===============================
+// Reportar problema (disputa)
+// ===============================
+export const disputeSubscription = async (
+  subscriptionId: number
+) => {
+  const { data } = await api.post(
+    `/protected/escrow/${subscriptionId}/dispute`
+  );
+  return data;
 };

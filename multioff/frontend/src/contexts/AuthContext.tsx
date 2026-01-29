@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import api from "../services/api";
 import type { User } from "../types/user";
-import type { ProfileResponse } from "../types/api";
+import { getMyProfile } from "../services/user.service";
 
 interface AuthContextType {
   user: User | null;
@@ -26,36 +25,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchProfile = async () => {
-    const { data } = await api.get<ProfileResponse>("/profile");
-    return data.user;
+  const restoreSession = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const user = await getMyProfile(); // ✅ /protected/profile
+      setUser(user);
+    } catch {
+      localStorage.removeItem("token");
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
-    const restoreSession = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const user = await fetchProfile();
-        setUser(user);
-      } catch {
-        localStorage.removeItem("token");
-        setUser(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     restoreSession();
   }, []);
 
   const login = async (token: string) => {
     localStorage.setItem("token", token);
-    const user = await fetchProfile();
+    const user = await getMyProfile(); // ✅ /protected/profile
     setUser(user);
   };
 

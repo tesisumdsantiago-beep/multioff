@@ -21,6 +21,21 @@ app.use(
 
 app.use(express.json());
 
+/* =====================
+   LOG DE PETICIONES
+===================== */
+app.use((req, res, next) => {
+  const start = Date.now();
+
+  res.on("finish", () => {
+    console.log(
+      `[${req.method}] ${req.originalUrl} - ${Date.now() - start} ms`
+    );
+  });
+
+  next();
+});
+
 // =====================
 // RUTAS PÚBLICAS
 // =====================
@@ -28,13 +43,15 @@ app.use("/api/auth", authRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/rawg", rawgRoutes);
 
+// 👇 CUENTAS (PÚBLICO / MIXTO)
+app.use("/api/accounts", accountRoutes);
+
 // =====================
-// RUTAS PROTEGIDAS
+// RUTAS PROTEGIDAS (AISLADAS)
 // =====================
-app.use("/api", protectedRoutes);
-app.use("/api", accountRoutes);
-app.use("/api", walletRoutes);
-app.use("/api", escrowRoutes);
+app.use("/api/protected", protectedRoutes);
+app.use("/api/protected", walletRoutes);
+app.use("/api/protected", escrowRoutes);
 
 // =====================
 // ERROR HANDLER

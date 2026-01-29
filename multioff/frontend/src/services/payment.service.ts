@@ -1,24 +1,31 @@
 import api from "./api";
 
-// crear intento
+// ===============================
+// Crear intento de pago
+// ===============================
 export const createPaymentIntent = async (
   accountId: number,
   method: "CARD" | "PAYPAL"
 ) => {
-  const { data } = await api.post("/payments/intents", {
-    accountId,
-    method,
-  });
+  const { data } = await api.post(
+    "/protected/payments/intents",
+    {
+      accountId,
+      method,
+    }
+  );
   return data;
 };
 
-// confirmar intento
+// ===============================
+// Confirmar intento de pago
+// ===============================
 export const confirmPaymentIntent = async (
   intentId: number,
   success: boolean
 ) => {
   const { data } = await api.post(
-    `/payments/intents/${intentId}/confirm`,
+    `/protected/payments/intents/${intentId}/confirm`,
     { success }
   );
   return data;

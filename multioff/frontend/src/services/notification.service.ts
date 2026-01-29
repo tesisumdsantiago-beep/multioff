@@ -2,15 +2,15 @@ import api from "./api";
 
 export const notificationService = {
   getMyNotifications: async () => {
-    const { data } = await api.get("/notifications");
+    const { data } = await api.get("/protected/notifications");
     return data;
   },
 
   markAsRead: async (id: number) => {
-    await api.post(`/notifications/${id}/read`);
+    await api.post(`/protected/notifications/${id}/read`);
   },
 
   markAllAsRead: async () => {
-    await api.post("/notifications/read-all");
+    await api.post("/protected/notifications/read-all");
   },
 };

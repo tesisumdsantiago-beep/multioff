@@ -7,7 +7,7 @@ export function useCancelSubscription() {
   return useMutation({
     mutationFn: async (subscriptionId: number) => {
       const { data } = await api.delete(
-        `/subscriptions/${subscriptionId}`
+        `/protected/subscriptions/${subscriptionId}`
       );
       return data;
     },
@@ -27,6 +27,14 @@ export function useCancelSubscription() {
 
       queryClient.invalidateQueries({
         queryKey: ["my-accounts"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["transactions"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["wallet"],
       });
     },
   });

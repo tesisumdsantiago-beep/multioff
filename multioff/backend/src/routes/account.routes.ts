@@ -7,50 +7,72 @@ import { createAccountSchema } from "../schemas/account.schema";
 const router = Router();
 const accountController = new AccountController();
 
+// =====================
+// CREAR CUENTA (PRIVADO)
+// =====================
 router.post(
-  "/accounts",
+  "/",
   authMiddleware,
   validate(createAccountSchema),
   accountController.createAccount.bind(accountController)
 );
 
+// =====================
+// MIS CUENTAS (PRIVADO)
+// =====================
 router.get(
-  "/accounts/my",
+  "/my",
   authMiddleware,
   accountController.getMyAccounts.bind(accountController)
 );
 
+// =====================
+// MARKETPLACE (PÚBLICO)
+// =====================
 router.get(
-  "/accounts/marketplace",
-  authMiddleware,
+  "/marketplace",
   accountController.getMarketplace.bind(accountController)
 );
 
+// =====================
+// PUBLICAR / OCULTAR (PRIVADO)
+// =====================
 router.patch(
-  "/accounts/:accountId/toggle-publish",
+  "/:accountId/toggle-publish",
   authMiddleware,
   accountController.togglePublish.bind(accountController)
 );
 
+// =====================
+// DISPONIBLES (PÚBLICO – DASHBOARD)
+// =====================
 router.get(
-  "/accounts/available",
+  "/available",
   accountController.getAvailable.bind(accountController)
 );
 
+// =====================
+// DESTACADAS (PÚBLICO)
+// =====================
 router.get(
-  "/accounts/featured",
+  "/featured",
   accountController.getFeatured.bind(accountController)
 );
 
-
+// =====================
+// VER CREDENCIALES (PRIVADO)
+// =====================
 router.get(
-  "/accounts/:accountId/credentials",
+  "/:accountId/credentials",
   authMiddleware,
   accountController.getCredentials.bind(accountController)
 );
 
+// =====================
+// ELIMINAR CUENTA (PRIVADO)
+// =====================
 router.delete(
-  "/accounts/:accountId",
+  "/:accountId",
   authMiddleware,
   accountController.deleteAccount.bind(accountController)
 );

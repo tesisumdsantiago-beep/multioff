@@ -1,16 +1,16 @@
 import api from "./api";
 
 export const getWallet = async () => {
-  const res = await api.get("/wallet");
-  return res.data;
+  const { data } = await api.get("/protected/wallet");
+  return data;
 };
 
 export const getWalletBalance = async () => {
-  const res = await api.get("/wallet/balance");
-  return res.data;
+  const { data } = await api.get("/protected/wallet/balance");
+  return data;
 };
 
 export const getWalletTransactions = async () => {
-  const res = await api.get("/wallet/transactions");
-  return res.data;
+  const { data } = await api.get("/protected/wallet/transactions");
+  return data;
 };

@@ -14,10 +14,14 @@ export const useCreateAccount = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: any) => {
-      const res = await api.post("/accounts", data);
-      return res.data;
+    mutationFn: async (data: CreateAccountPayload) => {
+      const { data: res } = await api.post(
+        "/protected/accounts",
+        data
+      );
+      return res;
     },
+
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["marketplace"] });
       queryClient.invalidateQueries({ queryKey: ["my-accounts"] });

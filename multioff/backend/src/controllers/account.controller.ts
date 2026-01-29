@@ -64,18 +64,31 @@ export class AccountController {
     }
   }
 
-  // ==========================
-  // Marketplace
-  // ==========================
-  async getMarketplace(req: Request, res: Response) {
-    try {
-      const userId = (req as any).user.id;
-      const accounts = await getMarketplaceAccounts(userId);
-      res.json(accounts);
-    } catch {
-      res.status(500).json({ message: "Error interno" });
+// ==========================
+// Marketplace (PÚBLICO)
+// ==========================
+async getMarketplace(req: Request, res: Response) {
+  try {
+    let userId: number | undefined;
+
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+      try {
+        const token = authHeader.split(" ")[1];
+        const decoded = jwt.verify(token, config.jwtSecret) as { id: number };
+        userId = decoded.id;
+      } catch {
+        // token inválido → marketplace público
+      }
     }
+
+    const accounts = await getMarketplaceAccounts(userId);
+    res.json(accounts);
+  } catch {
+    res.status(500).json({ message: "Error interno" });
   }
+}
+
 
   // ==========================
   // Publicar / ocultar

@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { config } from "../config/config";
 import { registerSchema, loginSchema } from "../schemas/auth.schema";
 import { changePasswordSchema } from "../schemas/auth.schema";
-import { authMiddleware } from "../middleware/auth.middleware";
+import { authMiddleware } from "../middleware/auth.middleware"; 
 
 const prisma = new PrismaClient();
 

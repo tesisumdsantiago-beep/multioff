@@ -41,17 +41,14 @@ export default function Login() {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#0B0E14] text-white">
-
-      {/* ================= LEFT IMAGE ================= */}
+      {/* LEFT */}
       <div className="hidden lg:block relative overflow-hidden">
         <img
           src="https://i.ibb.co/Jw8dgNj6/imagen-2025-12-24-154212976-1.png"
           alt="Gaming background"
           className="absolute inset-0 w-full h-full object-cover"
         />
-
         <div className="absolute inset-0 bg-black/40" />
-
         <div
           className="absolute inset-0"
           style={{
@@ -59,9 +56,8 @@ export default function Login() {
               "linear-gradient(to right, rgba(11,14,20,0) 55%, rgba(11,14,20,0.75) 80%, rgba(11,14,20,1) 100%)",
           }}
         />
-
         <div className="relative z-10 p-12 h-full flex flex-col justify-end">
-          <h1 className="text-4xl font-bold leading-tight">
+          <h1 className="text-4xl font-bold">
             Bienvenido a <span className="text-[#5B6CFF]">Multioff</span>
           </h1>
           <p className="mt-4 text-gray-300 max-w-md">
@@ -71,7 +67,7 @@ export default function Login() {
         </div>
       </div>
 
-      {/* ================= FORM ================= */}
+      {/* FORM */}
       <div className="flex items-center justify-center px-6">
         <form
           onSubmit={handleSubmit(onSubmit)}
@@ -80,9 +76,6 @@ export default function Login() {
           <h2 className="text-2xl font-semibold mb-2">
             Iniciar sesión
           </h2>
-          <p className="text-sm text-gray-400 mb-4">
-            Ingresa tus credenciales para continuar
-          </p>
 
           {formError && (
             <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded">
@@ -96,7 +89,6 @@ export default function Login() {
               type="email"
               error={errors.email}
               disabled={isPending}
-              className="bg-[#1A2033] border-white/10 text-white"
               {...register("email")}
             />
 
@@ -105,7 +97,6 @@ export default function Login() {
               type="password"
               error={errors.password}
               disabled={isPending}
-              className="bg-[#1A2033] border-white/10 text-white"
               {...register("password")}
             />
           </div>
@@ -114,7 +105,7 @@ export default function Login() {
             type="submit"
             loading={isPending}
             disabled={isPending}
-            className="w-full mt-6 bg-[#5B6CFF] hover:bg-[#6F7DFF]"
+            className="w-full mt-6 bg-[#5B6CFF]"
           >
             Entrar
           </Button>

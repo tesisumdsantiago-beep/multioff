@@ -25,45 +25,39 @@ export default function AccountCard({
 
   const [openCheckout, setOpenCheckout] = useState(false);
 
-  // Auto abrir checkout
+  // ✅ FIX: solo auto-abrir si está logueado
   useEffect(() => {
+    if (!isAuthenticated) return;
+
     if (autoOpen && variant === "marketplace") {
       setOpenCheckout(true);
       onAutoOpenConsumed?.();
     }
-  }, [autoOpen, variant, onAutoOpenConsumed]);
+  }, [autoOpen, variant, isAuthenticated, onAutoOpenConsumed]);
 
   const handleSubscribeClick = () => {
-    // NO LOGUEADO
     if (!isAuthenticated) {
-      localStorage.setItem(
-        "intendedAccountId",
-        String(account.id)
-      );
+      localStorage.setItem("intendedAccountId", String(account.id));
       navigate("/login");
       return;
     }
 
-    // DASHBOARD → Marketplace
     if (variant === "dashboard") {
       navigate("/marketplace", {
-        state: {
-          highlightAccountId: account.id,
-        },
+        state: { highlightAccountId: account.id },
       });
       return;
     }
 
-    // Marketplace → Checkout
     setOpenCheckout(true);
   };
 
   return (
     <>
-      <div className="group rounded-2xl bg-[#13172a] p-4 border border-white/5 hover:border-[#4e5fff]/40 hover:shadow-lg transition flex flex-col gap-4">
+      <div className="group rounded-2xl bg-[#13172a] p-4 flex flex-col gap-4">
         <GameMosaic games={account.games} />
 
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between">
           <PlatformBadge platform={account.platform} />
           <AvailabilityBadge occupied={occupied} />
         </div>
@@ -76,7 +70,7 @@ export default function AccountCard({
           Por @{account.owner?.username}
         </p>
 
-        <div className="flex justify-between items-center mt-auto">
+        <div className="flex justify-between mt-auto">
           <span className="text-lg font-bold text-[#4e5fff]">
             ${account.price}
           </span>
@@ -84,7 +78,7 @@ export default function AccountCard({
           <button
             disabled={occupied}
             onClick={handleSubscribeClick}
-            className="px-4 py-2 rounded-xl text-sm font-medium bg-[#4e5fff] hover:bg-[#3b4cff] transition disabled:opacity-40"
+            className="px-4 py-2 rounded-xl bg-[#4e5fff] disabled:opacity-40"
           >
             {variant === "dashboard" ? "Ver cuenta" : "Suscribirme"}
           </button>

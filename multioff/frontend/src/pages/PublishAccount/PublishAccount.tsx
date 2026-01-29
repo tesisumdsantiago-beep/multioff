@@ -25,6 +25,7 @@ interface PendingPublishData {
   title: string;
   platform: string;
   console: string;
+  price: number; // ✅ AÑADIDO
   subscriptionPlan: "WEEK" | "MONTH" | "TRIMESTER";
   games: SelectedGame[];
   credentials?: {
@@ -33,6 +34,7 @@ interface PendingPublishData {
     loginType: "EMAIL" | "PHONE";
   };
 }
+
 
 /* ================= CONFIG ================= */
 
@@ -112,23 +114,27 @@ export default function PublishAccount() {
 
   /* ================= SUBMIT ================= */
 
-  const onSubmit = (data: PublishAccountForm) => {
-    if (selectedGames.length === 0) return;
+const onSubmit = (data: PublishAccountForm) => {
+  if (selectedGames.length === 0) return;
 
-    setPendingData({
-      title: data.title,
-      platform: data.platform,
-      console: data.consoleType,
-      subscriptionPlan: data.subscriptionPlan,
-      games: selectedGames,
-      credentials:
-        login && password
-          ? { login, password, loginType }
-          : undefined,
-    });
+  const plan = SUBSCRIPTION_PLANS[data.subscriptionPlan];
 
-    setShowAgreement(true);
-  };
+  setPendingData({
+    title: data.title,
+    platform: data.platform,
+    console: data.consoleType,
+    price: plan.price, // ✅ CLAVE
+    subscriptionPlan: data.subscriptionPlan,
+    games: selectedGames,
+    credentials:
+      login && password
+        ? { login, password, loginType }
+        : undefined,
+  });
+
+  setShowAgreement(true);
+};
+
 
   const confirmPublish = () => {
     if (!pendingData) return;

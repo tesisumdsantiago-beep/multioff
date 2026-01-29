@@ -18,7 +18,7 @@ import { subscribeSchema } from "../schemas/subscription.schema";
 import paymentMethodRoutes from "./payment-method.routes";
 import checkoutRoutes from "./checkout.routes";
 import transactionRoutes from "./transaction.routes";
-import notificationRoutes from "./notification.routes"; // 👈 AÑADIDO
+import notificationRoutes from "./notification.routes";
 
 import { PaymentController } from "../controllers/payment.controller";
 
@@ -40,7 +40,7 @@ router.get("/profile", authMiddleware, async (req, res) => {
     select: {
       id: true,
       username: true,
-      email: true, // 👈 AHORA SE DEVUELVE
+      email: true,
     },
   });
 
@@ -48,13 +48,11 @@ router.get("/profile", authMiddleware, async (req, res) => {
 });
 
 router.delete("/profile", authMiddleware, deleteMyAccount);
-
 router.put("/profile/password", authMiddleware, changePasswordController);
-
-router.put("/profile/email", authMiddleware, updateEmail); 
+router.put("/profile/email", authMiddleware, updateEmail);
 
 /* ======================================================
-   CUENTAS
+   CUENTAS (SOLO PRIVADAS)
 ====================================================== */
 router.post(
   "/accounts",
@@ -67,12 +65,6 @@ router.get(
   "/accounts/my",
   authMiddleware,
   accountController.getMyAccounts.bind(accountController)
-);
-
-router.get(
-  "/accounts/marketplace",
-  authMiddleware,
-  accountController.getMarketplace.bind(accountController)
 );
 
 router.delete(

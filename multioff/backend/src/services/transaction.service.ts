@@ -7,7 +7,9 @@ const prisma = new PrismaClient();
 // ===============================
 export const getMyTransactions = async (userId: number) => {
   return prisma.transaction.findMany({
-    where: { userId },
+    where: {
+      userId,
+    },
     include: {
       account: {
         select: {

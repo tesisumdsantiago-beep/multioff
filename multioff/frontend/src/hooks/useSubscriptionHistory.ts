@@ -6,10 +6,12 @@ export const useSubscriptionHistory = () => {
   return useQuery<Subscription[]>({
     queryKey: ["subscription-history"],
     queryFn: async () => {
-      const res = await api.get<Subscription[]>(
-        "/subscriptions/history"
+      const { data } = await api.get<Subscription[]>(
+        "/protected/subscriptions/history"
       );
-      return res.data;
+      return data;
     },
+    retry: false,
+    staleTime: 1000 * 60 * 5, 
   });
 };

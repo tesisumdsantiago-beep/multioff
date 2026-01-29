@@ -60,10 +60,13 @@ export default function SubscriptionsSection() {
       ) : (
         <div className="space-y-4">
           {subscriptions.map((sub: any) => {
-            const isCanceled = sub.status === "CANCELED";
             const isActive = sub.status === "ACTIVE";
+            const isCanceled = sub.status === "CANCELED";
+            const isExpired = sub.status === "EXPIRED";
+
             const isEscrowPending = sub.escrowStatus === "PENDING";
             const isEscrowConfirmed = sub.escrowStatus === "CONFIRMED";
+
             const remainingDays = getRemainingDays(sub.endDate);
 
             return (
@@ -105,7 +108,9 @@ export default function SubscriptionsSection() {
                           ? "text-green-400"
                           : isCanceled
                           ? "text-red-400"
-                          : "text-yellow-400"
+                          : isExpired
+                          ? "text-yellow-400"
+                          : "text-gray-400"
                       }
                     >
                       {isActive
@@ -118,9 +123,9 @@ export default function SubscriptionsSection() {
                 </div>
 
                 {/* =====================
-                    ESCROW (solo pendiente)
+                    ESCROW (solo si ACTIVA)
                    ===================== */}
-                {isEscrowPending && isActive && (
+                {isActive && isEscrowPending && (
                   <EscrowActions
                     subscriptionId={sub.id}
                     escrowStatus={sub.escrowStatus}
@@ -130,11 +135,11 @@ export default function SubscriptionsSection() {
                 )}
 
                 {/* =====================
-                    ACCIONES DE SUSCRIPCIÓN
+                    ACCIONES (SOLO SI ACTIVA)
                    ===================== */}
-                {!isCanceled && (
+                {isActive && (
                   <div className="flex gap-3 pt-2">
-                    {/* VER CREDENCIALES (siempre visible excepto cancelada) */}
+                    {/* VER CREDENCIALES */}
                     <button
                       onClick={() =>
                         setSelectedAccountId(sub.account.id)
@@ -144,7 +149,7 @@ export default function SubscriptionsSection() {
                       Ver credenciales
                     </button>
 
-                    {/* CANCELAR (solo después de confirmar escrow) */}
+                    {/* CANCELAR (solo si escrow confirmado) */}
                     {isEscrowConfirmed && (
                       <button
                         onClick={() => {
@@ -159,10 +164,18 @@ export default function SubscriptionsSection() {
                   </div>
                 )}
 
-                {/* MENSAJE SI ESTÁ CANCELADA */}
+                {/* =====================
+                    MENSAJES DE ESTADO
+                   ===================== */}
                 {isCanceled && (
                   <p className="text-sm text-red-400 italic">
                     Esta suscripción fue cancelada.
+                  </p>
+                )}
+
+                {isExpired && (
+                  <p className="text-sm text-yellow-400 italic">
+                    Esta suscripción ha expirado.
                   </p>
                 )}
               </div>

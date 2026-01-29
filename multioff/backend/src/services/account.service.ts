@@ -166,19 +166,21 @@ export const getAccountCredentials = async (
 };
 
 // ===============================
-// Marketplace
+// Marketplace 
 // ===============================
-export const getMarketplaceAccounts = async (userId: number) =>
+export const getMarketplaceAccounts = async (userId?: number) =>
   prisma.account.findMany({
     where: {
       isAvailable: true,
       reviewStatus: AccountReviewStatus.NORMAL,
-      ownerId: { not: userId },
+      ...(userId ? { ownerId: { not: userId } } : {}),
     },
-    include: { owner: { select: { username: true } } },
+    include: {
+      owner: { select: { username: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
-
+  
 // ===============================
 // Disponibles (Dashboard) ✅
 // ===============================
